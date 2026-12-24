@@ -13,7 +13,14 @@ attributes = {
 }
 
 int_attributes = {
-    "__add__": lambda x, y: Object(Token(TokenType.INT, x.tok.val + y.tok.val), int_attributes),
-    "__sub__": lambda x, y: Object(Token(TokenType.INT, x.tok.val - y.tok.val), int_attributes),
-    "__mul__": lambda x, y: Object(Token(TokenType.INT, x.tok.val * y.tok.val), int_attributes)
+    "__add__": lambda x, y: Object(Token(TokenType.INT, x.tok.val + y.tok.val), int_attributes) if any(val.tok.type != TokenType.DECIMAL for val in (x, y)) else Object(Token(TokenType.DECIMAL, x.tok.val + y.tok.val), decimal_attributes),
+    "__sub__": lambda x, y: Object(Token(TokenType.INT, x.tok.val - y.tok.val), int_attributes) if any(val.tok.type != TokenType.DECIMAL for val in (x, y)) else Object(Token(TokenType.DECIMAL, x.tok.val - y.tok.val), decimal_attributes),
+    "__mul__": lambda x, y: Object(Token(TokenType.INT, x.tok.val * y.tok.val), int_attributes) if any(val.tok.type != TokenType.DECIMAL for val in (x, y)) else Object(Token(TokenType.DECIMAL, x.tok.val * y.tok.val), decimal_attributes),
+}
+
+decimal_attributes = {
+    "__add__": lambda x, y: Object(Token(TokenType.DECIMAL, x.tok.val + y.tok.val), decimal_attributes),
+    "__sub__": lambda x, y: Object(Token(TokenType.DECIMAL, x.tok.val - y.tok.val), decimal_attributes),
+    "__mul__": lambda x, y: Object(Token(TokenType.DECIMAL, x.tok.val * y.tok.val), decimal_attributes),
+    "__div__": lambda x, y: Object(Token(TokenType.DECIMAL, x.tok.val / y.tok.val), decimal_attributes)
 }

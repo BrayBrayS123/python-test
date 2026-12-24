@@ -1,16 +1,19 @@
 from interpreter.lexer.tokenizer import *
 from interpreter.parser.parser import *
 from interpreter.evaluator.evaluator import Evaluator
+from interpreter.environment.environment import Environment
 
-expr: str = "5+-"
-tokenized: list[Token] = tokenize(expr)
+environment = Environment()
 
-print(tokenized)
+evaluator = Evaluator(environment)
 
-parsed = Parser.parse(tokenized)
+with open("file.txt") as file:
+    for line in file:
+        expr: str = line
+        tokenized: list[Token] = tokenize(expr)
 
-evaluator = Evaluator()
+        parsed = Parser.parse(tokenized)
 
-evaluated = evaluator.evaluate(parsed)
+        evaluated = evaluator.evaluate(parsed)
 
-print(evaluated)
+        print(evaluated)

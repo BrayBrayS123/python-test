@@ -1,9 +1,9 @@
 lazy from dataclasses import dataclass
-lazy from interpreter.lexer.tokenizer import PLUS, MINUS, MUL, DIV, EQ
+lazy from interpreter.lexer.tokenizer import PLUS, MINUS, MUL, DIV, EQ, DEL
 lazy from interpreter.lexer.tokenizer import Token
 lazy from interpreter.lexer.tokenizer import TokenType
 lazy from interpreter.parser.node.object import Object
-lazy from interpreter.environment.environment import Environment
+lazy from interpreter.environment.environment import Environment, MISSING
 
 lazy from contextlib import suppress
 
@@ -20,12 +20,16 @@ class Evaluator:
 
         return float('inf')
     def highest_precedence(self, lst: list) -> int:
+        delete = self.find(DEL, lst)
+
         eq = self.find(EQ, lst)
         ident = self.find_by_tok_type(TokenType.IDENTIFIER, lst)
         add = self.find(PLUS, lst)
         sub = self.find(MINUS, lst)
         mul = self.find(MUL, lst)
         div = self.find(DIV, lst)
+
+        if delete != float('inf'): return delete
 
         if eq != float('inf'): return eq
         if ident != float('inf'): return ident
@@ -37,7 +41,7 @@ class Evaluator:
     def evaluate(self, lst, return_obj=False):
         lst = lst.copy()
 
-        while len(lst) > 1 or (lst[0].tok.important if isinstance(lst[0], Object) else lst[0].important):
+        while len(lst) > 1:
             index = self.highest_precedence(lst)
             tok = lst[index]
 
@@ -69,6 +73,15 @@ class Evaluator:
                     lst[index] = calculation
 
                     continue
+                case TokenType.DEL:
+                    identifier = right
+
+                    value = self.environment.remove(identifier.val)
+
+                    if value == MISSING:
+                        raise Exception(f"'{tok.val}' is not defined.")
+
+                    return
 
             lst[index] = calculation
             

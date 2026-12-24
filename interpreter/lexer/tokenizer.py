@@ -10,6 +10,10 @@ class TokenType:
     EQ = sentinel("EQ")
     IDENTIFIER = sentinel("IDENTIFIER")
 
+    #KEYWORD
+
+    DEL = sentinel("DEL")
+
 @dataclass
 class Token:
     type: TokenType
@@ -31,6 +35,7 @@ MINUS = Token(TokenType.MINUS)
 MUL = Token(TokenType.MUL)
 DIV = Token(TokenType.DIV)
 EQ = Token(TokenType.EQ)
+DEL = Token(TokenType.DEL)
 
 def tokenize(text):
     idx: int = 0
@@ -74,7 +79,9 @@ def tokenize(text):
 
                 identifier = text[start:idx]
 
-                tokens.append(Token(TokenType.IDENTIFIER, identifier))
+                match identifier:
+                    case "del": tokens.append(Token(TokenType.DEL))
+                    case _: tokens.append(Token(TokenType.IDENTIFIER, identifier))
 
                 idx-=1
             case _: print("Invalid character:", char)

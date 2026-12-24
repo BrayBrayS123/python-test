@@ -37,6 +37,7 @@ class Parser:
                     expecter.expect_token(idx - 1, TokenType.IDENTIFIER, Object, mainSource=idx)
                 elif item.type == TokenType.EQ:
                     expecter.expect_token(idx - 1, TokenType.IDENTIFIER, mainSource=idx)
+                elif item.type == TokenType.DEL: expecter.expect_token(idx + 1, TokenType.IDENTIFIER, mainSource=idx)
 
         return lst
 

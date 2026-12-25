@@ -15,5 +15,3 @@ with open("file.txt") as file:
         parsed = Parser.parse(tokenized)
 
         evaluated = evaluator.evaluate(parsed)
-
-        print(evaluated)

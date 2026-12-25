@@ -1,4 +1,4 @@
-x = 6
-x + 0
-del x
-x + 0
+name = "Alice"
+
+log("Hello " + name)
+log("Hello! " * 2)

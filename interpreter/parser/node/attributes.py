@@ -24,3 +24,8 @@ decimal_attributes = {
     "__mul__": lambda x, y: Object(Token(TokenType.DECIMAL, x.tok.val * y.tok.val), decimal_attributes),
     "__div__": lambda x, y: Object(Token(TokenType.DECIMAL, x.tok.val / y.tok.val), decimal_attributes)
 }
+
+text_attributes: dict = {
+    "__add__": lambda x, y: Object(Token(TokenType.TEXT, x.tok.val + y.tok.val), text_attributes),
+    "__mul__": lambda x, y: Object(Token(TokenType.TEXT, x.tok.val * y.tok.val), text_attributes)
+}

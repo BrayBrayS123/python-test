@@ -1,5 +1,5 @@
 lazy from dataclasses import dataclass
-lazy from interpreter.lexer.tokenizer import PLUS, MINUS, MUL, DIV, EQ, DEL
+lazy from interpreter.lexer.tokenizer import PLUS, MINUS, MUL, DIV, EQ, DEL, NONE
 lazy from interpreter.lexer.tokenizer import Token
 lazy from interpreter.lexer.tokenizer import TokenType
 lazy from interpreter.parser.node.object import Object
@@ -24,6 +24,8 @@ class Evaluator:
 
         eq = self.find(EQ, lst)
         ident = self.find_by_tok_type(TokenType.IDENTIFIER, lst)
+        par = self.find_by_tok_type(TokenType.PARENTHESIS, lst)
+        call = self.find_by_tok_type(TokenType.CALL, lst)
         add = self.find(PLUS, lst)
         sub = self.find(MINUS, lst)
         mul = self.find(MUL, lst)
@@ -33,15 +35,21 @@ class Evaluator:
 
         if eq != float('inf'): return eq
         if ident != float('inf'): return ident
+        if call != float('inf'): return call
+        if par != float('inf'): return par
         if mul < div: return mul
         if div < mul: return div
         if add < sub: return add
         if sub < add: return sub
         return None
-    def evaluate(self, lst, return_obj=False):
+    def evaluate(self, lst: list, return_obj=False):
         lst = lst.copy()
 
-        while len(lst) > 1:
+        if isinstance(lst[-1], Token) and lst[-1].type == TokenType.EOL: lst.pop()
+
+        if not lst: return None if not return_obj else Object(NONE, {})
+
+        while (len(lst) > 1 or (lst[0].important if isinstance(lst[0], Token) else lst[0].tok.important)):
             index = self.highest_precedence(lst)
             tok = lst[index]
 
@@ -56,6 +64,24 @@ class Evaluator:
                 case TokenType.MINUS: calculation = left.attributes["__sub__"](left, right)
                 case TokenType.MUL: calculation = left.attributes["__mul__"](left, right)
                 #case TokenType.DIV: calculation = left.attributes["__div__"](left, right)
+                case TokenType.PARENTHESIS:
+                    calculation = self.evaluate(tok.val, True)
+                    lst[index] = calculation
+
+                    continue
+                case TokenType.CALL:
+                    caller = tok.val["caller"]
+                    args = tok.val["arguments"]
+
+                    match caller.val:
+                        case "log":
+                            strings = []
+                            for arg in args:
+                                strings.append(str(self.evaluate(arg)))
+
+                            print(" ".join(strings))
+
+                            return " ".join(strings)
                 case TokenType.EQ:
                     identifier = left
                     expression = lst[index + 1:]
